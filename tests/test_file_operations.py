@@ -244,3 +244,11 @@ class TestMoveFile:
 
             with pytest.raises(Exception, match="Drive ID not set"):
                 manager.move_file("test.txt", "archive")
+
+
+def test_upload_uses_fresh_token(mock_sharepoint_manager, mock_requests_put):
+    mock_sharepoint_manager._app.acquire_token_for_client.return_value = {"access_token": "fresh"}
+    mock_requests_put.return_value.json.return_value = {"id": "x"}
+    mock_sharepoint_manager.upload_file_from_memory(b"data", "", "a.txt")
+    assert mock_requests_put.call_args.kwargs["headers"] == {
+        "Authorization": "Bearer fresh", "Content-Type": "application/octet-stream"}

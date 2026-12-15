@@ -59,29 +59,32 @@ class SharePointManager:
         Authenticate using MSAL and get access token
         """
         authority = f"https://login.microsoftonline.com/{self.tenant_id}"
-        scope = ["https://graph.microsoft.com/.default"]
 
-        # Create a confidential client application
-        app = msal.ConfidentialClientApplication(
+        # Create a confidential client application (MSAL caches and refreshes tokens)
+        self._app = msal.ConfidentialClientApplication(
             self.client_id,
             authority=authority,
             client_credential=self.client_secret
         )
 
-        # Acquire token
-        result = app.acquire_token_for_client(scopes=scope)
+        self._acquire_token()
+        print("✓ Authentication successful")
 
-        if "access_token" in result:
-            self.access_token = result["access_token"]
-            print("✓ Authentication successful")
-        else:
+    def _acquire_token(self):
+        """Get a valid access token, served from MSAL's cache until it nears expiry"""
+        result = self._app.acquire_token_for_client(scopes=["https://graph.microsoft.com/.default"])
+
+        if "access_token" not in result:
             error_msg = result.get("error_description", result.get("error"))
             raise Exception(f"Authentication failed: {error_msg}")
+
+        self.access_token = result["access_token"]
+        return self.access_token
 
     def _get_headers(self):
         """Get request headers with access token"""
         return {
-            "Authorization": f"Bearer {self.access_token}",
+            "Authorization": f"Bearer {self._acquire_token()}",
             "Content-Type": "application/json"
         }
 
@@ -392,10 +395,7 @@ class SharePointManager:
 
             url = self._get_drive_item_content_url(encoded_path)
 
-            headers = {
-                "Authorization": f"Bearer {self.access_token}",
-                "Content-Type": "application/octet-stream"
-            }
+            headers = {**self._get_headers(), "Content-Type": "application/octet-stream"}
 
             # Upload file
             response = requests.put(url, headers=headers, data=file_content)

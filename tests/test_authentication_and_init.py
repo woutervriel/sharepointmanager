@@ -222,12 +222,15 @@ class TestHeaders:
         assert headers["Authorization"] == "Bearer test-token"
         assert headers["Content-Type"] == "application/json"
 
-    def test_headers_contain_access_token(self, mock_sharepoint_manager):
-        """Test headers contain correct access token"""
-        mock_sharepoint_manager.access_token = "custom-token"
-        headers = mock_sharepoint_manager._get_headers()
+    def test_headers_fetch_fresh_token(self, mock_sharepoint_manager):
+        mock_sharepoint_manager._app.acquire_token_for_client.return_value = {"access_token": "fresh"}
+        assert mock_sharepoint_manager._get_headers()["Authorization"] == "Bearer fresh"
 
-        assert "custom-token" in headers["Authorization"]
+    def test_headers_raise_when_token_refresh_fails(self, mock_sharepoint_manager):
+        mock_sharepoint_manager._app.acquire_token_for_client.return_value = {
+            "error": "invalid_client", "error_description": "secret expired"}
+        with pytest.raises(Exception, match="Authentication failed: secret expired"):
+            mock_sharepoint_manager._get_headers()
 
 
 class TestAuthentication:
