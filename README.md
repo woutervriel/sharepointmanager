@@ -81,6 +81,8 @@ CLIENT_ID=your-client-id
 CLIENT_SECRET=your-client-secret
 ```
 
+The library does not read `.env` files itself (since 0.1.3). Load your environment before creating a `SharePointManager`, e.g. with `load_dotenv()` as in the Quick Start below.
+
 ## Quick Start
 
 ```python
@@ -137,12 +139,12 @@ Retrieve the SharePoint site ID.
 
 **Returns:** Site ID (str)
 
-#### `get_drive_id(drive_name="Documents")`
+#### `get_drive_id(drive_name="Documenten")`
 
 Retrieve the document library (drive) ID.
 
 **Parameters:**
-- `drive_name` (str, optional): Document library name (default: "Documents")
+- `drive_name` (str, optional): Document library name (default: "Documenten"). If no library with this name exists, the first library on the site is used.
 
 **Returns:** Drive ID (str)
 
@@ -507,7 +509,7 @@ sp.delete_item("TempFolder")
 
 All methods raise exceptions on errors. Common exceptions:
 
-- `Exception`: Generic errors (e.g., "Drive ID not set")
+- `Exception`: Generic errors (e.g., "Drive ID not set", or "Authentication failed: ..." when a token cannot be obtained or renewed)
 - `requests.exceptions.HTTPError`: HTTP errors from Graph API
   - 404: Item not found
   - 401: Authentication failed
@@ -605,9 +607,10 @@ sp.search_files_by_suffix(".csv", "Reports/2024")
 ## Limitations
 
 1. **Large File Upload**: Files larger than 4MB should use the upload session API (not currently implemented)
-2. **Rate Limiting**: The Microsoft Graph API has rate limits. Consider implementing retry logic for production use
-3. **Concurrent Operations**: No built-in concurrency support. Implement your own if needed
-4. **Permissions**: Requires appropriate SharePoint permissions in Azure AD
+2. **Rate Limiting**: The Microsoft Graph API has rate limits. Throttled requests (429/503) are not retried; consider implementing retry logic for production use
+3. **Timeouts**: Every HTTP request uses a 60-second timeout (`SharePointManager.REQUEST_TIMEOUT`). This limits connection time and the wait between reads, not the total transfer time
+4. **Concurrent Operations**: No built-in concurrency support. Implement your own if needed
+5. **Permissions**: Requires appropriate SharePoint permissions in Azure AD
 
 ---
 
@@ -658,7 +661,15 @@ site_path = "/sites/TeamSite"
 
 ## Changelog
 
-### Version 1.0.0 (Current)
+### Version 0.1.3 (Current)
+- Fix: folder listings follow Graph pagination (`@odata.nextLink`), so searches and folder downloads no longer silently miss items in large folders
+- Fix: the access token is renewed automatically (via MSAL's token cache), so sessions longer than about an hour keep working
+- Fix: all HTTP requests use a timeout (`SharePointManager.REQUEST_TIMEOUT`, 60 seconds) instead of hanging indefinitely
+- Fix: `FileInfo` and `FolderInfo` are now importable as documented aliases of `ItemInfo`
+- Breaking: importing the library no longer loads a `keys.env` file. Load your credentials yourself (e.g. `load_dotenv()`)
+- Change: `SharePointManager.access_token` is now refreshed on every request; setting it manually has no effect
+
+### Version 1.0.0
 - Initial release
 - File operations (upload, download, delete, move)
 - Folder operations (download, delete, move)
