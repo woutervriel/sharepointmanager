@@ -80,3 +80,5 @@ dmypy.json
 
 # PyCharm
 .idea/
+
+example/git_example.md
