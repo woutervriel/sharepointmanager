@@ -70,7 +70,7 @@ class TestSearchFoldersByPrefix:
 
     def test_search_folders_without_drive_id(self, config):
         """Test search raises exception without drive_id"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -250,7 +250,7 @@ class TestSearchFoldersBySuffix:
 
     def test_search_folders_without_drive_id(self, config):
         """Test search raises exception without drive_id"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -298,7 +298,7 @@ class TestDeleteFolder:
 
     def test_delete_folder_without_drive_id(self, config):
         """Test delete_folder raises exception without drive_id"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -359,7 +359,7 @@ class TestMoveFolder:
 
     def test_move_folder_without_drive_id(self, config):
         """Test move_folder raises exception without drive_id"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -403,7 +403,7 @@ class TestDownloadFolder:
 
     def test_download_folder_without_drive_id(self, config):
         """Test download_folder raises exception without drive_id"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app

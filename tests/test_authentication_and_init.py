@@ -12,7 +12,7 @@ class TestInitialization:
     def test_manager_initialization(self, config):
         """Test basic manager initialization"""
         print(config)
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             # Configure the mock to return a proper access token
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {
@@ -33,7 +33,7 @@ class TestInitialization:
 
     def test_site_name_formatting_without_domain(self):
         """Test site name is auto-formatted with domain"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -49,7 +49,7 @@ class TestInitialization:
 
     def test_site_name_formatting_with_domain(self):
         """Test site name with domain is kept as-is"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -65,7 +65,7 @@ class TestInitialization:
 
     def test_initial_ids_are_none(self, config):
         """Test that IDs are initially None"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -82,7 +82,7 @@ class TestInitialization:
 
     def test_access_token_set_after_auth(self, config):
         """Test that access token is set after authentication"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {
                 "access_token": "test-token"
@@ -177,7 +177,7 @@ class TestGetDriveId:
 
     def test_get_drive_id_without_site_id(self, config):
         """Test get_drive_id raises exception without site_id"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -235,7 +235,7 @@ class TestAuthentication:
 
     def test_authentication_success(self, config):
         """Test successful authentication"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {
                 "access_token": "auth-token"
@@ -253,7 +253,7 @@ class TestAuthentication:
 
     def test_authentication_failure(self, config):
         """Test authentication failure"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {
                 "error": "invalid_client",
@@ -271,7 +271,7 @@ class TestAuthentication:
 
     def test_authentication_with_msal_app(self, config):
         """Test that MSAL app is created correctly"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {
                 "access_token": "token"

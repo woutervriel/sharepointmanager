@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import sys
 import os
 
-# Add parent directory to path so we can import sharepointmanager.sharepoint
+# Add parent directory to path so we can import sharepointer.sharepoint
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dotenv import load_dotenv
@@ -39,7 +39,7 @@ def config():
 @pytest.fixture
 def mock_sharepoint_manager(config):
     """Fixture that provides a mocked SharePointManager instance"""
-    with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+    with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
         from sharepointer.sharepoint import SharePointManager
 
         # Configure the mock to return a proper access token
@@ -64,35 +64,35 @@ def mock_sharepoint_manager(config):
 @pytest.fixture
 def mock_requests_get():
     """Fixture that provides a mock for requests.get"""
-    with patch('sharepointmanager.sharepoint.requests.get') as mock:
+    with patch('sharepointer.sharepoint.requests.get') as mock:
         yield mock
 
 
 @pytest.fixture
 def mock_requests_post():
     """Fixture that provides a mock for requests.post"""
-    with patch('sharepointmanager.sharepoint.requests.post') as mock:
+    with patch('sharepointer.sharepoint.requests.post') as mock:
         yield mock
 
 
 @pytest.fixture
 def mock_requests_patch():
     """Fixture that provides a mock for requests.patch"""
-    with patch('sharepointmanager.sharepoint.requests.patch') as mock:
+    with patch('sharepointer.sharepoint.requests.patch') as mock:
         yield mock
 
 
 @pytest.fixture
 def mock_requests_put():
     """Fixture that provides a mock for requests.put"""
-    with patch('sharepointmanager.sharepoint.requests.put') as mock:
+    with patch('sharepointer.sharepoint.requests.put') as mock:
         yield mock
 
 
 @pytest.fixture
 def mock_requests_delete():
     """Fixture that provides a mock for requests.delete"""
-    with patch('sharepointmanager.sharepoint.requests.delete') as mock:
+    with patch('sharepointer.sharepoint.requests.delete') as mock:
         yield mock
 
 

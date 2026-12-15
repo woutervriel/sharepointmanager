@@ -71,7 +71,7 @@ class TestDownloadFile:
 
     def test_download_file_without_drive_id(self, config):
         """Test download_file raises exception without drive_id"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -166,7 +166,7 @@ class TestDeleteFile:
 
     def test_delete_file_without_drive_id(self, config):
         """Test delete_file raises exception without drive_id"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -227,7 +227,7 @@ class TestMoveFile:
 
     def test_move_file_without_drive_id(self, config):
         """Test move_file raises exception without drive_id"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app

@@ -71,7 +71,7 @@ class TestURLHelpers:
 
     def test_site_name_formatting_with_domain(self):
         """Test site name formatting with full domain"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
@@ -87,7 +87,7 @@ class TestURLHelpers:
 
     def test_site_name_formatting_without_domain(self):
         """Test site name formatting without domain"""
-        with patch('sharepointmanager.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
+        with patch('sharepointer.sharepoint.msal.ConfidentialClientApplication') as mock_auth:
             mock_app = Mock()
             mock_app.acquire_token_for_client.return_value = {"access_token": "test-token"}
             mock_auth.return_value = mock_app
