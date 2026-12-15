@@ -661,7 +661,10 @@ site_path = "/sites/TeamSite"
 
 ## Changelog
 
-### Version 0.2.0 (Current)
+### Version 0.2.1 (Current)
+- Add MIT license file (included in the package)
+
+### Version 0.2.0
 - Fix: folder listings follow Graph pagination (`@odata.nextLink`), so searches and folder downloads no longer silently miss items in large folders
 - Fix: the access token is renewed automatically (via MSAL's token cache), so sessions longer than about an hour keep working
 - Fix: all HTTP requests use a timeout (`SharePointManager.REQUEST_TIMEOUT`, 60 seconds) instead of hanging indefinitely
