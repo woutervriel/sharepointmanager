@@ -70,3 +70,16 @@ class TestFileInfo:
         assert "(" in file_info.name
         assert "[" in file_info.name
 
+
+
+def test_fileinfo_and_folderinfo_are_iteminfo_aliases():
+    from sharepointer.sharepoint import FileInfo, FolderInfo, ItemInfo
+    assert FileInfo is ItemInfo
+    assert FolderInfo is ItemInfo
+
+
+def test_import_does_not_load_dotenv():
+    import subprocess
+    import sys
+    code = "import sys, sharepointer.sharepoint; assert 'dotenv' not in sys.modules"
+    subprocess.run([sys.executable, "-c", code], check=True)

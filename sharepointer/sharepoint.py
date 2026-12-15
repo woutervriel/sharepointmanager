@@ -5,9 +5,6 @@ from urllib.parse import quote
 
 import msal
 import requests
-from dotenv import load_dotenv
-
-load_dotenv(dotenv_path='keys.env')
 
 
 @dataclass
@@ -20,6 +17,10 @@ class ItemInfo:
     id: str
     webUrl: str
 
+
+# Backward-compatible aliases
+FileInfo = ItemInfo
+FolderInfo = ItemInfo
 
 class SharePointManager:
     # Base URL for Microsoft Graph API
