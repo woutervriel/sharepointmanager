@@ -683,7 +683,7 @@ site_path = "/sites/TeamSite"
 
 ## License
 
-[Add your license here]
+MIT — see [LICENSE](LICENSE).
 
 ---
 
