@@ -224,3 +224,48 @@ class TestSearchFilesBySuffixValidation:
         assert result.id == "file-123"
         assert result.size == 1024
         assert hasattr(result, 'webUrl')
+
+
+def _page(items, next_link=None):
+    r = Mock()
+    body = {"value": items}
+    if next_link:
+        body["@odata.nextLink"] = next_link
+    r.json.return_value = body
+    return r
+
+
+def test_list_children_follows_next_link(mock_sharepoint_manager, mock_requests_get):
+    mock_requests_get.side_effect = [
+        _page([{"name": "a.csv", "file": {}}], "https://graph/next"),
+        _page([{"name": "b.csv", "file": {}}]),
+    ]
+    items = mock_sharepoint_manager._list_children("Reports")
+    assert [i["name"] for i in items] == ["a.csv", "b.csv"]
+    assert mock_requests_get.call_args_list[1].args[0] == "https://graph/next"
+
+
+def test_list_children_continues_past_empty_page(mock_sharepoint_manager, mock_requests_get):
+    mock_requests_get.side_effect = [
+        _page([], "https://graph/next"),
+        _page([{"name": "a.csv", "file": {}}]),
+    ]
+    assert [i["name"] for i in mock_sharepoint_manager._list_children()] == ["a.csv"]
+
+
+def test_search_files_by_suffix_returns_all_pages(mock_sharepoint_manager, mock_requests_get):
+    mock_requests_get.side_effect = [
+        _page([{"name": "a.csv", "file": {}}], "https://graph/next"),
+        _page([{"name": "b.csv", "file": {}}]),
+    ]
+    assert len(mock_sharepoint_manager.search_files_by_suffix(".csv")) == 2
+
+
+def test_recursive_search_follows_pages_in_subfolder(mock_sharepoint_manager, mock_requests_get):
+    mock_requests_get.side_effect = [
+        _page([{"name": "sub", "folder": {}}]),
+        _page([{"name": "a.csv", "file": {}}], "https://graph/next"),
+        _page([{"name": "b.csv", "file": {}}]),
+    ]
+    found = mock_sharepoint_manager.search_files_by_suffix_recursive(".csv")
+    assert sorted(f.name for f in found) == ["a.csv", "b.csv"]

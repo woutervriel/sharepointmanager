@@ -22,6 +22,7 @@ class ItemInfo:
 FileInfo = ItemInfo
 FolderInfo = ItemInfo
 
+
 class SharePointManager:
     # Base URL for Microsoft Graph API
     GRAPH_API_BASE = "https://graph.microsoft.com/v1.0"
@@ -114,6 +115,18 @@ class SharePointManager:
             return f"{self._get_drive_item_url(encoded_path)}:/children"
         else:
             return f"{self._get_drive_root_url()}/children"
+
+    def _list_children(self, folder_path=""):
+        """List every child item of a folder, following Graph pagination (@odata.nextLink)"""
+        items = []
+        url = self._get_drive_children_url(folder_path)
+        while url:
+            response = requests.get(url, headers=self._get_headers())
+            response.raise_for_status()
+            body = response.json()
+            items.extend(body.get("value", []))
+            url = body.get("@odata.nextLink")
+        return items
 
     def _get_item_id_by_path(self, item_path):
         """
@@ -277,14 +290,7 @@ class SharePointManager:
 
         def download_folder_recursive(sharepoint_path, local_path):
             """Recursively download folder and its contents"""
-            # Build the URL for current folder
-            url = self._get_drive_children_url(sharepoint_path)
-
-            # Get all items in the current folder
-            response = requests.get(url, headers=self._get_headers())
-            response.raise_for_status()
-
-            items = response.json().get("value", [])
+            items = self._list_children(sharepoint_path)
 
             for item in items:
                 item_name = item.get("name", "")
@@ -453,14 +459,7 @@ class SharePointManager:
             if suffix and not suffix.startswith('.'):
                 suffix = f".{suffix}"
 
-            # Build the search URL
-            url = self._get_drive_children_url(folder_path)
-
-            # Get all items in the folder
-            response = requests.get(url, headers=self._get_headers())
-            response.raise_for_status()
-
-            items = response.json().get("value", [])
+            items = self._list_children(folder_path)
 
             # Filter files by suffix
             matching_files = []
@@ -505,14 +504,7 @@ class SharePointManager:
 
             def search_folder_for_files(current_path):
                 """Recursively search through folders for files with matching suffix"""
-                # Build the URL for current folder
-                url = self._get_drive_children_url(current_path)
-
-                # Get all items in the current folder
-                response = requests.get(url, headers=self._get_headers())
-                response.raise_for_status()
-
-                items = response.json().get("value", [])
+                items = self._list_children(current_path)
 
                 for item in items:
                     # If it's a file, check suffix
@@ -560,14 +552,7 @@ class SharePointManager:
             if suffix and not suffix.startswith('.'):
                 suffix = f".{suffix}"
 
-            # Build the search URL
-            url = self._get_drive_children_url(folder_path)
-
-            # Get all items in the folder
-            response = requests.get(url, headers=self._get_headers())
-            response.raise_for_status()
-
-            items = response.json().get("value", [])
+            items = self._list_children(folder_path)
 
             # Filter folders by suffix
             matching_folders = []
@@ -612,14 +597,7 @@ class SharePointManager:
 
             def search_folder_for_folders(current_path):
                 """Recursively search through folders for folders with matching suffix"""
-                # Build the URL for current folder
-                url = self._get_drive_children_url(current_path)
-
-                # Get all items in the current folder
-                response = requests.get(url, headers=self._get_headers())
-                response.raise_for_status()
-
-                items = response.json().get("value", [])
+                items = self._list_children(current_path)
 
                 for item in items:
                     # If it's a folder, check suffix
