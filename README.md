@@ -81,7 +81,7 @@ CLIENT_ID=your-client-id
 CLIENT_SECRET=your-client-secret
 ```
 
-The library does not read `.env` files itself (since 0.1.3). Load your environment before creating a `SharePointManager`, e.g. with `load_dotenv()` as in the Quick Start below.
+The library does not read `.env` files itself (since 0.2.0). Load your environment before creating a `SharePointManager`, e.g. with `load_dotenv()` as in the Quick Start below.
 
 ## Quick Start
 
@@ -661,7 +661,7 @@ site_path = "/sites/TeamSite"
 
 ## Changelog
 
-### Version 0.1.3 (Current)
+### Version 0.2.0 (Current)
 - Fix: folder listings follow Graph pagination (`@odata.nextLink`), so searches and folder downloads no longer silently miss items in large folders
 - Fix: the access token is renewed automatically (via MSAL's token cache), so sessions longer than about an hour keep working
 - Fix: all HTTP requests use a timeout (`SharePointManager.REQUEST_TIMEOUT`, 60 seconds) instead of hanging indefinitely
