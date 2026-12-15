@@ -26,6 +26,8 @@ FolderInfo = ItemInfo
 class SharePointManager:
     # Base URL for Microsoft Graph API
     GRAPH_API_BASE = "https://graph.microsoft.com/v1.0"
+    # Seconds to wait for any HTTP response before giving up
+    REQUEST_TIMEOUT = 60
 
     def __init__(self, tenant_id, client_id, client_secret, site_name):
         """
@@ -124,7 +126,7 @@ class SharePointManager:
         items = []
         url = self._get_drive_children_url(folder_path)
         while url:
-            response = requests.get(url, headers=self._get_headers())
+            response = requests.get(url, headers=self._get_headers(), timeout=self.REQUEST_TIMEOUT)
             response.raise_for_status()
             body = response.json()
             items.extend(body.get("value", []))
@@ -144,7 +146,7 @@ class SharePointManager:
         try:
             encoded_path = quote(item_path)
             url = self._get_drive_item_url(encoded_path)
-            response = requests.get(url, headers=self._get_headers())
+            response = requests.get(url, headers=self._get_headers(), timeout=self.REQUEST_TIMEOUT)
             response.raise_for_status()
 
             item_id = response.json().get("id")
@@ -172,7 +174,7 @@ class SharePointManager:
             Site ID
         """
         url = self._get_site_url(site_path)
-        response = requests.get(url, headers=self._get_headers())
+        response = requests.get(url, headers=self._get_headers(), timeout=self.REQUEST_TIMEOUT)
         response.raise_for_status()
 
         self.site_id = response.json()["id"]
@@ -193,7 +195,7 @@ class SharePointManager:
             raise Exception("Site ID not set. Call get_site_id() first.")
 
         url = self._get_drives_url()
-        response = requests.get(url, headers=self._get_headers())
+        response = requests.get(url, headers=self._get_headers(), timeout=self.REQUEST_TIMEOUT)
         response.raise_for_status()
 
         drives = response.json()["value"]
@@ -236,7 +238,7 @@ class SharePointManager:
 
             # Get item metadata to determine if it's a file or folder
             url = self._get_drive_item_url(encoded_path)
-            response = requests.get(url, headers=self._get_headers())
+            response = requests.get(url, headers=self._get_headers(), timeout=self.REQUEST_TIMEOUT)
             response.raise_for_status()
 
             item_info = response.json()
@@ -263,7 +265,7 @@ class SharePointManager:
         download_url = item_info["@microsoft.graph.downloadUrl"]
 
         # Download file content
-        file_response = requests.get(download_url)
+        file_response = requests.get(download_url, timeout=self.REQUEST_TIMEOUT)
         file_response.raise_for_status()
 
         if local_path:
@@ -302,7 +304,7 @@ class SharePointManager:
                     # Download file
                     file_download_url = item.get("@microsoft.graph.downloadUrl")
                     if file_download_url:
-                        file_response = requests.get(file_download_url)
+                        file_response = requests.get(file_download_url, timeout=self.REQUEST_TIMEOUT)
                         file_response.raise_for_status()
 
                         # Save file to local path
@@ -398,7 +400,7 @@ class SharePointManager:
             headers = {**self._get_headers(), "Content-Type": "application/octet-stream"}
 
             # Upload file
-            response = requests.put(url, headers=headers, data=file_content)
+            response = requests.put(url, headers=headers, data=file_content, timeout=self.REQUEST_TIMEOUT)
             response.raise_for_status()
 
             print(f"✓ File uploaded successfully: {file_name}")
@@ -666,7 +668,7 @@ class SharePointManager:
             url = self._get_drive_item_url(encoded_path)
 
             # Delete item
-            response = requests.delete(url, headers=self._get_headers())
+            response = requests.delete(url, headers=self._get_headers(), timeout=self.REQUEST_TIMEOUT)
             response.raise_for_status()
 
             print(f"✓ Item deleted successfully: {item_path}")
@@ -745,7 +747,7 @@ class SharePointManager:
             }
 
             # Move item
-            response = requests.patch(url, headers=self._get_headers(), json=move_body)
+            response = requests.patch(url, headers=self._get_headers(), json=move_body, timeout=self.REQUEST_TIMEOUT)
             response.raise_for_status()
 
             print(f"✓ Item moved successfully: {item_path} → {destination_folder_path}")

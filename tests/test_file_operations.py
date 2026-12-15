@@ -252,3 +252,24 @@ def test_upload_uses_fresh_token(mock_sharepoint_manager, mock_requests_put):
     mock_sharepoint_manager.upload_file_from_memory(b"data", "", "a.txt")
     assert mock_requests_put.call_args.kwargs["headers"] == {
         "Authorization": "Bearer fresh", "Content-Type": "application/octet-stream"}
+
+
+def test_every_request_has_timeout(mock_sharepoint_manager, mock_requests_get, mock_requests_put,
+                                   mock_requests_patch, mock_requests_delete):
+    from sharepointer.sharepoint import SharePointManager
+    sp = mock_sharepoint_manager
+    mock_requests_get.return_value.json.return_value = {
+        "id": "x", "file": {}, "@microsoft.graph.downloadUrl": "https://dl/x", "value": []}
+    mock_requests_get.return_value.content = b"x"
+    mock_requests_put.return_value.json.return_value = {"id": "x"}
+
+    sp.download_item("a.txt")                    # metadata GET + downloadUrl GET
+    sp.search_files_by_suffix(".csv")             # _list_children GET
+    sp.upload_file_from_memory(b"d", "", "a.txt")
+    sp.delete_item("a.txt")
+    sp.move_item("a.txt", "Archive")              # 2 GETs + PATCH
+
+    calls = (mock_requests_get.call_args_list + mock_requests_put.call_args_list
+             + mock_requests_patch.call_args_list + mock_requests_delete.call_args_list)
+    assert any(c.args[0] == "https://dl/x" for c in calls)
+    assert all(c.kwargs.get("timeout") == SharePointManager.REQUEST_TIMEOUT for c in calls)
